@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Olaf's Special Delivery</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:#eee2d0;color:#70513e;font-family:Georgia,serif;-webkit-text-size-adjust:100%}
+main{width:100%;max-width:430px;margin:auto;padding:max(18px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));text-align:center;background:#faf0e2;min-height:100dvh}
+small{letter-spacing:3px}
+h1{font-style:italic;font-size:clamp(24px,7vw,30px);margin:12px 0;line-height:1.2}
+#art{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:12px;display:block;background:#f3e6d4}
+#photo{background:#fffdf7;padding:12px 12px 25px;box-shadow:0 5px 12px #92775c33;transform:rotate(-2deg);margin:16px 6px}
+#photo img{width:100%;height:auto;max-height:min(52dvh,420px);object-fit:contain;display:block;margin:auto}
+button{border:0;border-radius:28px;background:#668ab2;color:white;padding:15px 24px;font-size:17px;min-height:48px;margin:10px 3px;cursor:pointer}
+p{font:16px/1.9 system-ui}
+#letter{white-space:pre-wrap;background:#fffaf0;padding:20px;text-align:left;line-height:2;font-family:system-ui}
+.pop{animation:pop .55s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+[hidden]{display:none!important}
+footer{font-size:12px;margin:20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#music{margin:18px 0 0;padding:12px;background:#fffaf0;border:1px solid #dfcdb7;border-radius:14px}
+#music p{font-size:12px;margin:8px 0}
+#music button{font-size:14px;padding:8px 16px}
+</style>
+<main>
+<small>♡ JANUARY 01 · FOR 大胖 ♡</small>
+<h1 id="title">Olaf's Special Delivery</h1>
+<img id="art" src="art0.jpg?v=4" alt="歐拉夫生日插畫">
+<div id="photo" hidden><img id="pic" alt="我們的回憶"><p id="caption"></p></div>
+<p id="msg">叮咚！大胖有一封生日快遞。</p>
+<div id="letter" hidden></div>
+<button id="back" hidden>上一張</button>
+<button id="next">拆開信封 ♡</button>
+<footer id="progress">01 / 06</footer>
+<section id="music" aria-label="生日音樂">
+<small>♫ ESPRESSO · SABRINA CARPENTER</small>
+<p id="musicHint">打開卡片就會播放，翻頁時音樂不會重新開始。</p>
+<audio id="bgm" src="espresso.mp3" loop playsinline preload="auto"></audio>
+<button id="musicToggle" type="button">暫停音樂</button>
+</section>
+</main>
+<script>
+let s=0,i=0,b=false, timer;
+const $=x=>document.getElementById(x),a=$('art'),n=$('next'),p=$('photo'),l=$('letter'),bgm=$('bgm'),musicToggle=$('musicToggle'),musicHint=$('musicHint');
+function syncMusicUi(){
+  const playing=!bgm.paused;
+  musicToggle.textContent=playing?'暫停音樂':'播放音樂';
+  musicHint.textContent=playing?'音樂播放中，翻頁時不會重新開始。':(musicHeld?'音樂已暫停，按播放音樂就能繼續。':'點一下卡片或按鈕就會開始播放。');
+}
+function playMusic(){
+  const attempt=bgm.play();
+  if(attempt&&attempt.then)attempt.then(()=>{musicStarted=true;syncMusicUi()}).catch(syncMusicUi);
+  else{musicStarted=true;syncMusicUi()}
+}
+function pauseMusic(){bgm.pause();syncMusicUi()}
+let musicStarted=false, musicHeld=false;
+function startMusic(){
+  if(musicHeld)return;
+  musicStarted=true;
+  playMusic();
+}
+playMusic();
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,e=>{
+  if(e.target===musicToggle||musicToggle.contains(e.target))return;
+  if(!musicStarted)startMusic();
+},{passive:true}));
+musicToggle.onclick=e=>{
+  e.stopPropagation();
+  if(bgm.paused){musicHeld=false;startMusic()}
+  else{musicHeld=true;pauseMusic()}
+};
+bgm.addEventListener('play',syncMusicUi);
+bgm.addEventListener('pause',syncMusicUi);
+const captions=['一起過聖誕 ♡','一起去台中玩～','一起玩遊戲，但下次我會贏','一起去海邊，解鎖正確使用方式'];
+const letter='親愛的大胖～ ㊗️你森日快樂啦\n\n新的一年希望你天天開勳 我們順利畢業 順利找到理想的工作 再一起去好多地方冒險體驗好多不同的新事物～';
+function art(k){a.src='art'+k+'.jpg?v=4';a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop')}
+function render(){
+  clearTimeout(timer);
+  p.hidden=s!==2;a.hidden=s===2;l.hidden=s!==4;$('back').hidden=s!==2||i===0;
+  $('progress').textContent='0'+(s+1)+' / 06';
+  $('title').textContent=['Olaf’s Special Delivery','Happy 24th Birthday!','Our Memories','Make a Wish','A Letter for You','A Big Warm Hug'][s];
+  $('msg').textContent=['叮咚！大胖有一封生日快遞。','大胖～24 歲森日快樂！','把一起冒險的日子收藏起來。',b?'願你的願望都實現 ♡':'閉上眼睛，許個願吧！','','新的一年也要一起去好多地方 ♡'][s];
+  n.textContent=['拆開信封 ♡','看看我們的回憶 →',i<3?'下一張拍立得 →':'去許願 →',b?'還有些話想對你說':'吹熄蠟燭','最後的小驚喜','重新開始 ↻'][s];
+  art([0,3,4,b?7:5,3,8][s]);
+  if(s===2){$('pic').src='photo'+i+'.jpg';$('caption').textContent=captions[i]}
+  if(s===4){l.textContent='';let j=0;function type(){l.textContent=letter.slice(0,++j);if(j<letter.length)timer=setTimeout(type,45)}type()}
+}
+n.onclick=()=>{
+  startMusic();
+  if(s===0){n.disabled=true;art(1);setTimeout(()=>art(2),400);setTimeout(()=>{s=1;n.disabled=false;render()},1000);return}
+  if(s===2&&i<3)i++;
+  else if(s===3&&!b){b=true;art(6);n.disabled=true;setTimeout(()=>{n.disabled=false;render()},600);return}
+  else if(s===5){s=0;i=0;b=false}
+  else s++;
+  render()
+};
+$('back').onclick=()=>{if(i>0)i--;render()};
+let x=0;
+p.addEventListener('touchstart',e=>x=e.changedTouches[0].clientX,{passive:true});
+p.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-x;if(dx<-45&&i<3){i++;render()}if(dx>45&&i>0){i--;render()}},{passive:true});
+render()
+</script>
+</html>
